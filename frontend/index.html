@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlocalAd - AI Video Advertisement Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        .status-badge {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-video text-3xl"></i>
+                    <h1 class="text-2xl font-bold">GlocalAd</h1>
+                    <span class="text-sm opacity-75">AI-Powered Video Ad Generator</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="loginBtn" class="bg-white text-purple-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                    <div id="userInfo" class="hidden">
+                        <span id="username" class="mr-3"></span>
+                        <button id="logoutBtn" class="bg-red-500 px-3 py-1 rounded hover:bg-red-600 transition">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Create New Ad Section -->
+        <section class="mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover transition">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">
+                    <i class="fas fa-plus-circle text-purple-600 mr-2"></i>Create New Advertisement
+                </h2>
+                
+                <form id="adForm" class="space-y-4">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Product Name <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="productName" required
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                   placeholder="e.g., Eco Water Bottle">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Target Platform <span class="text-red-500">*</span>
+                            </label>
+                            <select id="targetPlatform" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option value="">Select Platform</option>
+                                <option value="tiktok">TikTok</option>
+                                <option value="instagram">Instagram Reels</option>
+                                <option value="youtube">YouTube Shorts</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Product Description <span class="text-red-500">*</span>
+                        </label>
+                        <textarea id="productDescription" required rows="3"
+                                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                  placeholder="Describe your product, its features, and target audience..."></textarea>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Target Culture <span class="text-red-500">*</span>
+                            </label>
+                            <select id="targetCulture" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option value="">Select Culture</option>
+                                <option value="American">American</option>
+                                <option value="British">British</option>
+                                <option value="Indian">Indian</option>
+                                <option value="Japanese">Japanese</option>
+                                <option value="Chinese">Chinese</option>
+                                <option value="Brazilian">Brazilian</option>
+                                <option value="German">German</option>
+                                <option value="Spanish">Spanish</option>
+                                <option value="French">French</option>
+                                <option value="Italian">Italian</option>
+                                <option value="Korean">Korean</option>
+                                <option value="Arabic">Arabic</option>
+                            </select>
+                        </div>
+                        
+                        <div class="flex items-end">
+                            <button type="submit" id="generateBtn"
+                                    class="w-full bg-purple-600 text-white py-3 px-6 rounded-lg hover:bg-purple-700 transition font-semibold">
+                                <i class="fas fa-magic mr-2"></i>Generate Advertisement
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Jobs List Section -->
+        <section>
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">
+                    <i class="fas fa-list text-purple-600 mr-2"></i>Your Advertisement Jobs
+                </h2>
+                
+                <div id="jobsList" class="space-y-4">
+                    <!-- Jobs will be populated here -->
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-inbox text-4xl mb-3"></i>
+                        <p>No advertisement jobs yet. Create your first ad above!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Job Detail Modal -->
+    <div id="jobModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">Job Details</h3>
+                    <button onclick="closeJobModal()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <div id="jobModalContent">
+                    <!-- Job details will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://127.0.0.1:8000/api';
+        let authToken = localStorage.getItem('authToken');
+        let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        let pollingIntervals = {};
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateAuthUI();
+            if (authToken) {
+                loadJobs();
+            }
+        });
+
+        // Authentication
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            const username = prompt('Username:');
+            const password = prompt('Password:');
+            
+            if (username && password) {
+                login(username, password);
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            logout();
+        });
+
+        async function login(username, password) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password }),
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.access;
+                    currentUser = { username };
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    updateAuthUI();
+                    loadJobs();
+                    alert('Login successful!');
+                } else {
+                    alert('Login failed: ' + JSON.stringify(data));
+                }
+            } catch (error) {
+                console.error(error);
+                alert('Login failed. Check console (F12)');
+            }
+        }
+
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            updateAuthUI();
+            
+            // Clear all polling intervals
+            Object.values(pollingIntervals).forEach(interval => clearInterval(interval));
+            pollingIntervals = {};
+            
+            document.getElementById('jobsList').innerHTML = `
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-inbox text-4xl mb-3"></i>
+                    <p>Please login to view your jobs.</p>
+                </div>
+            `;
+        }
+
+        function updateAuthUI() {
+            const loginBtn = document.getElementById('loginBtn');
+            const userInfo = document.getElementById('userInfo');
+            const username = document.getElementById('username');
+            
+            if (authToken && currentUser) {
+                loginBtn.classList.add('hidden');
+                userInfo.classList.remove('hidden');
+                username.textContent = currentUser.username;
+            } else {
+                loginBtn.classList.remove('hidden');
+                userInfo.classList.add('hidden');
+            }
+        }
+
+        // Form submission
+        document.getElementById('adForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!authToken) {
+                alert('Please login first!');
+                return;
+            }
+
+            const generateBtn = document.getElementById('generateBtn');
+            const originalText = generateBtn.innerHTML;
+            
+            generateBtn.innerHTML = '<div class="loading-spinner inline-block mr-2"></div>Generating...';
+            generateBtn.disabled = true;
+
+            const formData = {
+                product_name: document.getElementById('productName').value,
+                product_description: document.getElementById('productDescription').value,
+                target_culture: document.getElementById('targetCulture').value,
+                target_platform: document.getElementById('targetPlatform').value,
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                    body: JSON.stringify(formData),
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Advertisement generation started!');
+                    document.getElementById('adForm').reset();
+                    loadJobs();
+                    
+                    // Start polling for this job
+                    startJobPolling(data.id);
+                } else {
+                    alert('Error: ' + JSON.stringify(data));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                generateBtn.innerHTML = originalText;
+                generateBtn.disabled = false;
+            }
+        });
+
+        // Load jobs
+        async function loadJobs() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+
+                const jobs = await response.json();
+                
+                if (response.ok) {
+                    displayJobs(jobs.results || jobs);
+                } else {
+                    console.error('Failed to load jobs:', jobs);
+                }
+            } catch (error) {
+                console.error('Error loading jobs:', error);
+            }
+        }
+
+        function displayJobs(jobs) {
+            const jobsList = document.getElementById('jobsList');
+            
+            if (jobs.length === 0) {
+                jobsList.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-inbox text-4xl mb-3"></i>
+                        <p>No advertisement jobs yet. Create your first ad above!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            jobsList.innerHTML = jobs.map(job => `
+                <div class="border border-gray-200 rounded-lg p-4 card-hover transition cursor-pointer" onclick="showJobDetails(${job.id})">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="font-semibold text-lg">${job.product_name}</h3>
+                            <p class="text-gray-600 text-sm">${job.target_platform} - ${job.target_culture}</p>
+                        </div>
+                        <span class="status-badge px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(job.status)}">
+                            ${formatStatus(job.status)}
+                        </span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="flex justify-between text-sm text-gray-600 mb-1">
+                            <span>Progress</span>
+                            <span>${job.progress_percentage}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="progress-bar bg-purple-600 h-2 rounded-full" style="width: ${job.progress_percentage}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center text-sm text-gray-500">
+                        <span>Created: ${formatDate(job.created_at)}</span>
+                        ${job.video_file_path ? `
+                            <button onclick="event.stopPropagation(); downloadVideo(${job.id})" 
+                                    class="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 transition">
+                                <i class="fas fa-download mr-1"></i>Download
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            // Start polling for incomplete jobs
+            jobs.forEach(job => {
+                if (job.status !== 'completed' && job.status !== 'failed') {
+                    startJobPolling(job.id);
+                }
+            });
+        }
+
+        function startJobPolling(jobId) {
+            // Clear existing interval for this job if any
+            if (pollingIntervals[jobId]) {
+                clearInterval(pollingIntervals[jobId]);
+            }
+
+            // Poll every 5 seconds
+            pollingIntervals[jobId] = setInterval(async () => {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/${jobId}/status/`, {
+                        headers: {
+                            'Authorization': `Bearer ${authToken}`,
+                        },
+                    });
+
+                    const jobData = await response.json();
+                    
+                    if (response.ok) {
+                        updateJobInList(jobData);
+                        
+                        // Stop polling if job is completed or failed
+                        if (jobData.status === 'completed' || jobData.status === 'failed') {
+                            clearInterval(pollingIntervals[jobId]);
+                            delete pollingIntervals[jobId];
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error polling job status:', error);
+                }
+            }, 5000);
+        }
+
+        function updateJobInList(jobData) {
+            const jobElement = document.querySelector(`[onclick="showJobDetails(${jobData.id})"]`);
+            if (jobElement) {
+                // Update progress bar
+                const progressBar = jobElement.querySelector('.progress-bar');
+                if (progressBar) {
+                    progressBar.style.width = `${jobData.progress_percentage}%`;
+                }
+                
+                // Update progress text
+                const progressText = jobElement.querySelector('.text-gray-600 span');
+                if (progressText && progressText.textContent.includes('%')) {
+                    progressText.textContent = `${jobData.progress_percentage}%`;
+                }
+                
+                // Update status badge
+                const statusBadge = jobElement.querySelector('.status-badge');
+                if (statusBadge) {
+                    statusBadge.className = `status-badge px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(jobData.status)}`;
+                    statusBadge.textContent = formatStatus(jobData.status);
+                }
+                
+                // Add download button if video is ready
+                if (jobData.video_file_path && !jobElement.querySelector('.fa-download')) {
+                    const actionsDiv = jobElement.querySelector('.flex.justify-between.items-center.text-sm');
+                    if (actionsDiv) {
+                        const downloadBtn = document.createElement('button');
+                        downloadBtn.className = 'bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 transition';
+                        downloadBtn.innerHTML = '<i class="fas fa-download mr-1"></i>Download';
+                        downloadBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            downloadVideo(jobData.id);
+                        };
+                        actionsDiv.appendChild(downloadBtn);
+                    }
+                }
+            }
+        }
+
+        async function showJobDetails(jobId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/${jobId}/`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+
+                const job = await response.json();
+                
+                if (response.ok) {
+                    displayJobModal(job);
+                } else {
+                    alert('Failed to load job details');
+                }
+            } catch (error) {
+                alert('Error loading job details: ' + error.message);
+            }
+        }
+
+        function displayJobModal(job) {
+            const modal = document.getElementById('jobModal');
+            const content = document.getElementById('jobModalContent');
+            
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-semibold text-gray-700">Product</h4>
+                            <p>${job.product_name}</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-700">Platform</h4>
+                            <p>${job.target_platform}</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-700">Culture</h4>
+                            <p>${job.target_culture}</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-700">Status</h4>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(job.status)}">
+                                ${formatStatus(job.status)}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Description</h4>
+                        <p class="text-gray-600">${job.product_description}</p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">Progress</h4>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="bg-purple-600 h-3 rounded-full transition-all duration-300" style="width: ${job.progress_percentage}%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-1">${job.progress_percentage}% Complete</p>
+                    </div>
+                    
+                    ${job.script_json ? `
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-2">Generated Script</h4>
+                            <div class="bg-gray-50 p-3 rounded text-sm">
+                                <p><strong>Hook:</strong> ${job.script_json.hook}</p>
+                                <p><strong>Body:</strong> ${job.script_json.body}</p>
+                                <p><strong>CTA:</strong> ${job.script_json.cta}</p>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${job.error_message ? `
+                        <div>
+                            <h4 class="font-semibold text-red-700 mb-2">Error Message</h4>
+                            <div class="bg-red-50 p-3 rounded text-sm text-red-600">
+                                ${job.error_message}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="flex justify-between items-center pt-4">
+                        <p class="text-sm text-gray-500">
+                            Created: ${formatDate(job.created_at)}
+                            ${job.completed_at ? `| Completed: ${formatDate(job.completed_at)}` : ''}
+                        </p>
+                        ${job.video_file_path ? `
+                            <button onclick="downloadVideo(${job.id})" 
+                                    class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 transition">
+                                <i class="fas fa-download mr-2"></i>Download Video
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeJobModal() {
+            document.getElementById('jobModal').classList.add('hidden');
+        }
+
+        async function downloadVideo(jobId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/${jobId}/download/`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `glocalad_${jobId}.mp4`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    alert('Failed to download video');
+                }
+            } catch (error) {
+                alert('Error downloading video: ' + error.message);
+            }
+        }
+
+        // Utility functions
+        function getStatusColor(status) {
+            const colors = {
+                'pending': 'bg-gray-500',
+                'processing': 'bg-blue-500',
+                'generating_script': 'bg-purple-500',
+                'generating_visuals': 'bg-indigo-500',
+                'synthesizing_audio': 'bg-pink-500',
+                'compositing_video': 'bg-orange-500',
+                'completed': 'bg-green-500',
+                'failed': 'bg-red-500',
+            };
+            return colors[status] || 'bg-gray-500';
+        }
+
+        function formatStatus(status) {
+            return status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('jobModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeJobModal();
+            }
+        });
+    </script>
+</body>
+</html>
