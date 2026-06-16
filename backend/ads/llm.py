@@ -107,29 +107,54 @@ class ScriptGenerator:
         try:
             # Try OpenAI first since Groq models are decommissioned
             if self.openai_client:
-                response = self.openai.chat.completions.create(
-                    model="gpt-3.5-turbo",
-                    messages=[
-                        {"role": "system", "content": "You are an expert advertising copywriter."},
-                        {"role": "user", "content": prompt}
-                    ],
-                    temperature=0.7,
-                    max_tokens=2000
-                )
-                script_content = response.choices[0].message.content.strip()
+                try:
+                    response = self.openai.chat.completions.create(
+                        model="gpt-3.5-turbo",
+                        messages=[
+                            {"role": "system", "content": "You are an expert advertising copywriter."},
+                            {"role": "user", "content": prompt}
+                        ],
+                        temperature=0.7,
+                        max_tokens=2000
+                    )
+                    script_content = response.choices[0].message.content.strip()
+                except Exception as openai_error:
+                    print(f"OpenAI API error: {str(openai_error)}")
+                    # Try Groq as fallback
+                    if self.groq_client:
+                        try:
+                            response = self.groq_client.chat.completions.create(
+                               model="llama-3.3-70b-versatile",
+                                messages=[
+                                    {"role": "system", "content": "You are an expert advertising copywriter."},
+                                    {"role": "user", "content": prompt}
+                                ],
+                                temperature=0.7,
+                                max_tokens=2000
+                            )
+                            script_content = response.choices[0].message.content.strip()
+                        except Exception as groq_error:
+                            print(f"Groq API error: {str(groq_error)}")
+                            raise Exception("Both OpenAI and Groq APIs failed")
+                    else:
+                        raise Exception("OpenAI API failed and no Groq fallback available")
                 
-            # Fallback to Groq if OpenAI fails
+            # Fallback to Groq if OpenAI is not configured
             elif self.groq_client:
-                response = self.groq_client.chat.completions.create(
-                    model="mixtral-8x7b-32768",
-                    messages=[
-                        {"role": "system", "content": "You are an expert advertising copywriter."},
-                        {"role": "user", "content": prompt}
-                    ],
-                    temperature=0.7,
-                    max_tokens=2000
-                )
-                script_content = response.choices[0].message.content.strip()
+                try:
+                    response = self.groq_client.chat.completions.create(
+                        model="llama-3.3-70b-versatile",
+                        messages=[
+                            {"role": "system", "content": "You are an expert advertising copywriter."},
+                            {"role": "user", "content": prompt}
+                        ],
+                        temperature=0.7,
+                        max_tokens=2000
+                    )
+                    script_content = response.choices[0].message.content.strip()
+                except Exception as groq_error:
+                    print(f"Groq API error: {str(groq_error)}")
+                    raise Exception("Groq API failed and no OpenAI fallback available")
             else:
                 raise Exception("No LLM API configured")
             
@@ -157,27 +182,8 @@ class ScriptGenerator:
                     
         except Exception as e:
             print(f"Script generation error: {str(e)}")
-            # Return a fallback script
-            return self._generate_fallback_script(product_name, product_description, target_culture, target_platform)
-    
-    def _generate_fallback_script(self, product_name, product_description, target_culture, target_platform):
-        """
-        Generate a basic fallback script if LLM fails
-        """
-        return {
-            "hook": f"Discover {product_name}!",
-            "body": f"Experience the amazing benefits of {product_description}. Perfect for your daily needs.",
-            "cta": "Try it today!",
-            "voiceover_text": f"Discover {product_name}! Experience the amazing benefits of {product_description}. Perfect for your daily needs. Try it today!",
-            "image_prompts": [
-                f"Professional product shot of {product_name}",
-                f"Lifestyle scene showing {product_name} in use",
-                f"Happy customer using {product_name}"
-            ],
-            "on_screen_text": {
-                "hook_text": f"Introducing {product_name}",
-                "cta_text": "Shop Now"
-            },
-            "cultural_elements": ["universal appeal"],
-            "estimated_duration": "30 seconds"
-        }
+            raise Exception(
+                f"Failed to generate script using AI APIs. "
+                f"Please configure OPENAI_API_KEY or GROQ_API_KEY in your .env file. "
+                f"Error: {str(e)}"
+            )

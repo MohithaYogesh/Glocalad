@@ -33,7 +33,12 @@ class AdJobCreateSerializer(serializers.ModelSerializer):
         ]
     
     def create(self, validated_data):
-        user = self.context['request'].user
+        request = self.context.get('request')
+        if request and hasattr(request, 'user'):
+            user = request.user
+        else:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError("User context not found in request")
         ad_job = AdJob.objects.create(user=user, **validated_data)
         return ad_job
 
