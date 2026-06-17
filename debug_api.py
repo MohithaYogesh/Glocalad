@@ -2,7 +2,8 @@ import requests
 import json
 
 def test_api_endpoints():
-    print("Testing API endpoints...")
+    # Updated test script
+    print("Testing API endpoints... (updated)")
     
     # Test 1: Login endpoint
     try:
